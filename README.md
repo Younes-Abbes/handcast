@@ -1,0 +1,48 @@
+# Handcast
+
+Cast live effects with hand signs. Open your palm to the camera and it catches fire.
+
+Everything runs in the browser: video never leaves your device.
+
+**Status:** first version. One effect, triggered by a hand-written rule. Next: a trained model, then a pipeline that releases new models to 10% of sessions and rolls them back automatically.
+
+## Run it
+
+Needs Node 24 or newer.
+
+```sh
+cd apps/web
+npm install
+npm run dev
+```
+
+The first start downloads the hand tracking model (8 MB) and checks its checksum.
+
+## Test it
+
+```sh
+npm run lint && npm run typecheck && npm test
+npx playwright install chromium
+npm run build && npm run test:e2e
+```
+
+The browser tests run the production build with a fake webcam. One hand in the picture points up and one points down, and only the first may catch fire.
+
+## How a frame becomes fire
+
+1. `src/tracking` finds 21 points per hand with MediaPipe, in a web worker.
+2. `src/signs/openPalm.ts` checks the pose: hand up, fingers straight and spread, thumb out.
+3. `src/signs/holdGate.ts` waits until the sign is held for 180 ms, which stops accidental casts.
+4. `src/effects/flame.ts` draws the fire with a WebGL shader.
+
+## How good is the rule?
+
+Measured on [HaGRID](https://github.com/ai-forever/hagrid) hand points: 1,500 open palms and 2,031 relaxed hands. HaGRID doesn't include the photo shape needed to undo distortion, so each figure is a range over portrait (3:4) and landscape (4:3).
+
+| Single frame, before the hold | Fires |
+| --- | --- |
+| Open palm (should fire) | 95 to 99% |
+| Relaxed hand (should not) | 3.5 to 6.6% |
+| "OK" sign (should not) | 1.5 to 25% |
+
+The thresholds were tuned on this same sample, so treat these as optimistic. This is the score the trained model has to beat.

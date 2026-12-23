@@ -1,0 +1,13 @@
+node_modules/
+dist/
+*.tsbuildinfo
+.env*
+# Downloaded by apps/web/scripts/assets.mjs
+apps/web/public/tracking/
+apps/web/e2e/.media/
+apps/web/test-results/
+apps/web/playwright-report/
+# Never commit recordings or datasets
+data/
+# Private planning notes (CV strategy, past employers)
+handcast-project-plan.md
