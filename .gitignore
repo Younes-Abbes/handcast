@@ -9,5 +9,6 @@ apps/web/test-results/
 apps/web/playwright-report/
 # Never commit recordings or datasets
 data/
+handcast_*.json
 # Private planning notes (CV strategy, past employers)
 handcast-project-plan.md

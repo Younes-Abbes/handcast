@@ -5,6 +5,11 @@ export default defineConfig({
   // Relative URLs, so the same build works on GitHub Pages (/repo/) and at a domain root.
   base: './',
   plugins: [react()],
+  build: {
+    rolldownOptions: {
+      input: ['index.html', 'record.html'].map((page) => `${import.meta.dirname}/${page}`),
+    },
+  },
   worker: { format: 'es' },
   test: { include: ['src/**/*.test.ts'] },
 })

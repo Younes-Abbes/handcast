@@ -42,8 +42,13 @@ function track(frame: ImageBitmap, timestamp: number) {
     const inferenceMs = performance.now() - start
     const hands = result.landmarks.map((points, i) => ({
       label: result.handedness[i]?.[0]?.categoryName ?? 'Unknown',
+      score: result.handedness[i]?.[0]?.score ?? 0,
       // Video pixels, not 0..1: normalised axes have different scales on a wide frame.
-      points: points.map((p) => ({ x: p.x * frame.width, y: p.y * frame.height })),
+      points: points.map((p) => ({
+        x: p.x * frame.width,
+        y: p.y * frame.height,
+        z: p.z * frame.width,
+      })),
     }))
     send({ type: 'hands', hands, timestamp, inferenceMs })
   } finally {

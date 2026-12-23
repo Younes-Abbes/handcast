@@ -28,6 +28,18 @@ npm run build && npm run test:e2e
 
 The browser tests run the production build with a fake webcam. One hand in the picture points up and one points down, and only the first may catch fire.
 
+## Record training data
+
+Open `/record.html` ([live](https://younes-abbes.github.io/handcast/record.html) once deployed). It guides one person through eight signs and five minutes of normal movement, in about 15 minutes.
+
+- Files hold hand points, timing, lighting and a random ID. No video, sound or names, and nothing is uploaded: you download the file at the end.
+- Every take is saved in the browser as it finishes, so a session can be continued after a crash.
+- Someone recording twice must enter their ID again. Training and test data are split by person, so one person with two IDs would inflate the score.
+- Takes where the hand was lost are repeated, but kept and marked `usable: false`, so tracking problems stay visible.
+- Add `?practice` for a two-minute trial. Its files are marked as practice.
+
+Keep the files in `data/`, which git ignores. To delete someone's data, remove every file with their ID in its name.
+
 ## How a frame becomes fire
 
 1. `src/tracking` finds 21 points per hand with MediaPipe, in a web worker.
