@@ -1,0 +1,26 @@
+api:
+  image:
+    repository: handcast-api
+    tag: dev
+    # Set in production, where images are deployed by digest. Wins over the tag.
+    digest: ""
+  replicas: 2
+  allowedOrigins:
+    - https://younes-abbes.github.io
+  resources:
+    requests: { cpu: 50m, memory: 96Mi }
+    limits: { memory: 256Mi }
+
+ingress:
+  className: traefik
+  # Empty matches any host. Set a real one in production.
+  host: ""
+
+postgres:
+  image: postgres:18-alpine
+  # Must already exist, with the keys "password" and "url". See deploy/local.sh.
+  secretName: handcast-db
+  storage: 2Gi
+  resources:
+    requests: { cpu: 50m, memory: 128Mi }
+    limits: { memory: 512Mi }

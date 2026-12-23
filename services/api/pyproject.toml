@@ -1,0 +1,43 @@
+[project]
+name = "handcast-api"
+version = "0.1.0"
+description = "Tells each Handcast session which model to load"
+requires-python = ">=3.14"
+dependencies = [
+  "alembic>=1.20,<2",
+  "fastapi>=0.168,<0.169",
+  "prometheus-client>=0.27,<0.28",
+  "psycopg[binary]>=3.3,<4",
+  "pydantic-settings>=2.16,<3",
+  "sqlalchemy>=2.1,<2.2",
+  "uvicorn>=0.58,<0.59",
+]
+
+[dependency-groups]
+dev = [
+  "httpx2",
+  "mypy>=2.5",
+  "pytest>=9.2",
+  "ruff>=0.17",
+  "testcontainers>=4.16",
+]
+
+[build-system]
+requires = ["uv_build>=0.14,<0.15"]
+build-backend = "uv_build"
+
+[tool.ruff]
+line-length = 100
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "S", "RUF"]
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["S101"]
+
+[tool.mypy]
+strict = true
+plugins = ["pydantic.mypy"]
+packages = ["handcast_api"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+filterwarnings = ["error::sqlalchemy.exc.SAWarning"]

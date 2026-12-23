@@ -12,3 +12,9 @@ data/
 handcast_*.json
 # Private planning notes (CV strategy, past employers)
 handcast-project-plan.md
+# Python
+.venv/
+__pycache__/
+.mypy_cache/
+.pytest_cache/
+.ruff_cache/
