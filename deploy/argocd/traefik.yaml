@@ -18,4 +18,4 @@ spec:
       letsencrypt:
         acme:
           storage: /data/acme.json
-          tlsChallenge: {}
+          tlsChallenge: true # an empty {} here would be dropped
