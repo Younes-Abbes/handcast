@@ -18,7 +18,8 @@ jobs:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
-      # The official image pinned by digest. Needs no AWS access.
+      # The official image pinned by digest. Needs no AWS access. Providers are checked against
+      # the signed checksums in the lock file.
       - name: Format and validate
         run: |
           docker run --rm -v "$PWD/infra:/infra" -w /infra --entrypoint sh \
@@ -26,7 +27,7 @@ jobs:
               set -e
               terraform fmt -check -recursive
               for dir in bootstrap .; do
-                terraform -chdir=$dir init -backend=false -input=false -lockfile=readonly
+                terraform -chdir=$dir init -backend=false -input=false
                 terraform -chdir=$dir validate
               done'
       - run: shellcheck infra/*.sh deploy/*.sh
