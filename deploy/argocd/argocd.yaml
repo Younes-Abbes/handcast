@@ -1,0 +1,38 @@
+# The only thing installed on the server by hand (see infra/server-init.sh).
+# From then on Argo CD follows this folder, including this file, so upgrades go through Git too.
+apiVersion: helm.cattle.io/v1
+kind: HelmChart
+metadata:
+  name: argocd
+  namespace: kube-system
+  annotations:
+    argocd.argoproj.io/sync-options: Prune=false # Argo CD must never remove itself
+spec:
+  repo: https://argoproj.github.io/argo-helm
+  chart: argo-cd
+  version: 10.20.13
+  targetNamespace: argocd
+  createNamespace: true
+  # One administrator and a small server: leave out single sign-on and the other extras.
+  valuesContent: |
+    dex: { enabled: false }
+    notifications: { enabled: false }
+    applicationSet: { replicas: 0 }
+---
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: root
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/Younes-Abbes/handcast
+    targetRevision: main
+    path: deploy/argocd
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: argocd
+  syncPolicy:
+    automated: { prune: true, selfHeal: true }
+    retry: { limit: -1 }

@@ -15,10 +15,22 @@ ingress:
   className: traefik
   # Empty matches any host. Set a real one in production.
   host: ""
+  # The Traefik resolver that gets the certificate. Empty means plain HTTP.
+  certResolver: ""
+
+# Set the region to read the database password from AWS Parameter Store.
+secretStore:
+  region: ""
+
+# Copies the database to the account's backup bucket once a day.
+backup:
+  enabled: false
+  schedule: "0 12 * * *"
+  uploadImage: amazon/aws-cli:2.44.8@sha256:907b541299a1205cec6fb80ac7c4aec3c7bff7159b1cf5e2241a03fe253e60a1
 
 postgres:
   image: postgres:18-alpine
-  # Must already exist, with the keys "password" and "url". See deploy/local.sh.
+  # Has the keys "password" and "url". Must already exist unless secretStore is set.
   secretName: handcast-db
   storage: 2Gi
   resources:
