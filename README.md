@@ -59,6 +59,26 @@ cd services/api
 uv run pytest
 ```
 
+## AWS
+
+`infra/` describes one server running k3s in Stockholm. There is no SSH port: admin access goes through AWS Session Manager.
+
+You need Terraform, the AWS CLI, and for a shell on the server the [Session Manager plugin](https://docs.aws.amazon.com/systems-manager/latest/userguide/session-manager-working-with-install-plugin.html).
+
+```sh
+# Once per AWS account: the bucket for Terraform's state
+terraform -chdir=infra/bootstrap init && terraform -chdir=infra/bootstrap apply
+
+infra/tf.sh plan
+infra/tf.sh apply
+
+infra/server.sh start    # or stop, status, shell
+```
+
+It costs about $0.11 an hour while running and about $6 a month while stopped (prices from December 2026). It stops by itself at 01:00 Tunis time. Set `nightly_stop = false` to keep it up.
+
+The known weakness: one server is one point of failure. The site keeps working without it.
+
 ## How a frame becomes fire
 
 1. `src/tracking` finds 21 points per hand with MediaPipe, in a web worker.
