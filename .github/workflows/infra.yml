@@ -3,7 +3,7 @@ name: infra
 on:
   push:
     branches: [main]
-    paths: &paths ['infra/**', '.github/workflows/infra.yml']
+    paths: &paths ['infra/**', 'deploy/argocd/argocd.yaml', 'deploy/*.sh', '.github/workflows/infra.yml']
   pull_request:
     paths: *paths
 
@@ -22,7 +22,7 @@ jobs:
       # the signed checksums in the lock file.
       - name: Format and validate
         run: |
-          docker run --rm -v "$PWD/infra:/infra" -w /infra --entrypoint sh \
+          docker run --rm -v "$PWD:/repo" -w /repo/infra --entrypoint sh \
             hashicorp/terraform:1.17.3@sha256:6d6999dfef9c3b8c2e2b34bd13cd8c5f856b17565933d505c62add4893891a0f -c '
               set -e
               terraform fmt -check -recursive
