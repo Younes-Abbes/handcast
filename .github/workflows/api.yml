@@ -1,0 +1,73 @@
+name: api
+
+on:
+  push:
+    branches: [main]
+    paths: &paths ['services/api/**', 'deploy/**', '.github/workflows/api.yml']
+  pull_request:
+    paths: *paths
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: api-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: services/api
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          working-directory: services/api
+      - run: uv sync --locked
+      - run: uv run ruff check .
+      - run: uv run ruff format --check .
+      - run: uv run mypy
+      - run: uv run pytest
+
+  scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - run: docker build -t handcast-api:scan services/api
+      # The official image pinned by digest, so a hijacked tag cannot reach us.
+      - name: Fail on serious vulnerabilities that have a fix
+        run: |
+          docker save handcast-api:scan -o image.tar
+          docker run --rm -v "$PWD/image.tar:/image.tar:ro" \
+            aquasec/trivy:0.77.0@sha256:6c905f47039ccead7e05e9c452b9a880e02d5a410d7eb6b70fa71fd9f7f54a36 \
+            image --input /image.tar --severity HIGH,CRITICAL --ignore-unfixed --exit-code 1
+
+  cluster:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Install k3d
+        run: |
+          curl -fsSLo k3d https://github.com/k3d-io/k3d/releases/download/v5.9.0/k3d-linux-amd64
+          echo "06d8f25bc3a971c4eb29e0ff08429b180402db0f4dec838c9eac427e296800a0  k3d" | sha256sum --check
+          sudo install k3d /usr/local/bin/k3d
+      - run: helm lint --strict deploy/charts/handcast
+      - run: deploy/local.sh
+      - run: deploy/smoke.sh
+      - name: Show what went wrong
+        if: failure()
+        run: |
+          kubectl -n handcast get pods,events
+          kubectl -n handcast logs -l app.kubernetes.io/name=api --all-containers --tail 50

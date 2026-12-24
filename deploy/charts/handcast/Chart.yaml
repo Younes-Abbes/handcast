@@ -1,0 +1,5 @@
+apiVersion: v2
+name: handcast
+description: The Handcast api and its database
+version: 0.1.0
+appVersion: 0.1.0

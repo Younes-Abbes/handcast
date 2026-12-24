@@ -40,6 +40,25 @@ Open `/record.html` ([live](https://younes-abbes.github.io/handcast/record.html)
 
 Keep the files in `data/`, which git ignores. To delete someone's data, remove every file with their ID in its name.
 
+## Run the backend
+
+`services/api` tells each new session which model to load. Nothing calls it yet: the site works without it, and always will.
+
+You need Docker, [k3d](https://k3d.io), kubectl and [Helm](https://helm.sh). On Windows, use Git Bash.
+
+```sh
+deploy/local.sh        # a local cluster at http://localhost:8080/docs
+deploy/smoke.sh        # try a 50% rollout and a revoked model on it
+deploy/local.sh down   # delete it
+```
+
+To work on the service itself, you need [uv](https://docs.astral.sh/uv/) and Docker, which runs a real Postgres for the tests:
+
+```sh
+cd services/api
+uv run pytest
+```
+
 ## How a frame becomes fire
 
 1. `src/tracking` finds 21 points per hand with MediaPipe, in a web worker.
