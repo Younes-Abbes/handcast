@@ -18,3 +18,8 @@ __pycache__/
 .mypy_cache/
 .pytest_cache/
 .ruff_cache/
+# Terraform
+.terraform/
+*.tfstate*
+*.tfplan
+*.tfvars
