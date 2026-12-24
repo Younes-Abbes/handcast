@@ -1,0 +1,16 @@
+# What the AWS server runs, on top of values.yaml.
+api:
+  image:
+    repository: ghcr.io/younes-abbes/handcast-api
+    # Written by .github/workflows/api.yml after each merge. To roll back, revert that commit.
+    digest: ""
+
+ingress:
+  host: api.13-51-223-171.sslip.io
+  certResolver: letsencrypt
+
+secretStore:
+  region: eu-north-1
+
+backup:
+  enabled: true

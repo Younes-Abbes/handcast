@@ -50,5 +50,7 @@ k run "$pod" --image="$image" --image-pull-policy=Never --restart=Never --comman
   python -c "$probe" >/dev/null
 k wait "pod/$pod" --for=jsonpath='{.status.phase}'=Succeeded --timeout=30s >/dev/null
 check "other pods cannot reach the database" blocked "$(k logs "$pod")"
+outside=$(k exec deploy/api -c api -- python -c "${probe//\(address, 5432)/(\"1.1.1.1\", 443)}")
+check "the api cannot reach the internet" blocked "$outside"
 
 sql <<<"UPDATE rollout SET champion_version=NULL, challenger_version=NULL, challenger_percent=0; DELETE FROM models;"

@@ -60,7 +60,7 @@ spec:
   ports:
     - { name: postgres, port: 5432 }
 ---
-# Only the api may reach the database.
+# Only the api and the backup may reach the database, which itself connects to nothing.
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
 metadata:
@@ -68,10 +68,11 @@ metadata:
 spec:
   podSelector:
     matchLabels: { app.kubernetes.io/name: postgres }
-  policyTypes: [Ingress]
+  policyTypes: [Ingress, Egress]
   ingress:
     - from:
         - podSelector:
-            matchLabels: { app.kubernetes.io/name: api }
+            matchExpressions:
+              - { key: app.kubernetes.io/name, operator: In, values: [api, backup] }
       ports:
         - { port: postgres }

@@ -50,6 +50,12 @@ jobs:
           docker run --rm -v "$PWD/image.tar:/image.tar:ro" \
             aquasec/trivy:0.77.0@sha256:6c905f47039ccead7e05e9c452b9a880e02d5a410d7eb6b70fa71fd9f7f54a36 \
             image --input /image.tar --severity HIGH,CRITICAL --ignore-unfixed --exit-code 1
+      - uses: actions/upload-artifact@v7
+        if: github.ref == 'refs/heads/main'
+        with:
+          name: image
+          path: image.tar
+          retention-days: 1
 
   cluster:
     runs-on: ubuntu-latest
@@ -64,6 +70,7 @@ jobs:
           echo "06d8f25bc3a971c4eb29e0ff08429b180402db0f4dec838c9eac427e296800a0  k3d" | sha256sum --check
           sudo install k3d /usr/local/bin/k3d
       - run: helm lint --strict deploy/charts/handcast
+      - run: helm lint --strict deploy/charts/handcast -f deploy/charts/handcast/values-aws.yaml
       - run: deploy/local.sh
       - run: deploy/smoke.sh
       - name: Show what went wrong
@@ -71,3 +78,43 @@ jobs:
         run: |
           kubectl -n handcast get pods,events
           kubectl -n handcast logs -l app.kubernetes.io/name=api --all-containers --tail 50
+
+  # Publishes exactly the image that was scanned, then records it in Git. Argo CD does the rest.
+  publish:
+    if: github.ref == 'refs/heads/main'
+    needs: [check, scan, cluster]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      packages: write
+    env:
+      IMAGE: ghcr.io/younes-abbes/handcast-api
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+      - uses: actions/download-artifact@v8
+        with:
+          name: image
+      - name: Push the image
+        run: |
+          echo "$TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          docker load -i image.tar
+          docker tag handcast-api:scan "$IMAGE:$GITHUB_SHA"
+          docker push "$IMAGE:$GITHUB_SHA"
+          digest=$(docker inspect --format '{{index .RepoDigests 0}}' "$IMAGE:$GITHUB_SHA")
+          echo "DIGEST=${digest#*@}" >>"$GITHUB_ENV"
+        env:
+          TOKEN: ${{ github.token }}
+      # Pushes made with this token start no workflow, so this cannot loop.
+      - name: Deploy it
+        run: |
+          file=deploy/charts/handcast/values-aws.yaml
+          sed -i -E "s|^( +digest:).*|\1 $DIGEST|" "$file"
+          grep -q "digest: sha256:" "$file"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Deploy api ${GITHUB_SHA::7}" "$file"
+          git pull --rebase
+          git push

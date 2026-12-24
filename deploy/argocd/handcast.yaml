@@ -1,0 +1,21 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: handcast
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/Younes-Abbes/handcast
+    targetRevision: main
+    path: deploy/charts/handcast
+    helm:
+      valueFiles: [values-aws.yaml]
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: handcast
+  syncPolicy:
+    automated: { prune: true, selfHeal: true }
+    # Retried until External Secrets has added the resource types this chart uses.
+    syncOptions: [CreateNamespace=true]
+    retry: { limit: -1 }

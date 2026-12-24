@@ -9,8 +9,14 @@ resource "aws_instance" "server" {
   vpc_security_group_ids      = [aws_security_group.server.id]
   iam_instance_profile        = aws_iam_instance_profile.server.name
   associate_public_ip_address = true
-  user_data                   = file("${path.module}/server-init.sh")
-  user_data_replace_on_change = true
+
+  # Runs on the first boot only. Editing it never replaces the server, because the database lives
+  # there. To rebuild on purpose: infra/tf.sh apply -replace=aws_instance.server
+  user_data = replace(
+    file("${path.module}/server-init.sh"),
+    "@ARGOCD@",
+    file("${path.module}/../deploy/argocd/argocd.yaml"),
+  )
 
   metadata_options {
     http_tokens = "required"
@@ -28,6 +34,6 @@ resource "aws_instance" "server" {
 
   lifecycle {
     # Amazon publishes images often. Do not replace the server, and its data, for that.
-    ignore_changes = [ami]
+    ignore_changes = [ami, user_data]
   }
 }

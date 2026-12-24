@@ -75,6 +75,16 @@ infra/tf.sh apply
 infra/server.sh start    # or stop, status, shell
 ```
 
+On its first boot the server installs Argo CD, which then follows `deploy/argocd` on `main`. After each merge that touches the backend, GitHub Actions tests, scans and publishes the `api` image and commits its digest to `deploy/charts/handcast/values-aws.yaml`. Argo CD sees the commit within a few minutes and rolls it out. To roll back, revert that commit.
+
+The database is copied to a private S3 bucket once a day, or at the next start if the server was off. To restore one, in `infra/server.sh shell`:
+
+```sh
+aws s3 cp s3://handcast-backups-<account>/<file>.dump /tmp/restore.dump
+sudo k3s kubectl -n handcast exec -i postgres-0 -- \
+  pg_restore -U handcast -d handcast --clean --if-exists --exit-on-error < /tmp/restore.dump
+```
+
 It costs about $0.11 an hour while running and about $6 a month while stopped (prices from December 2026). It stops by itself at 01:00 Tunis time. Set `nightly_stop = false` to keep it up.
 
 The known weakness: one server is one point of failure. The site keeps working without it.

@@ -11,6 +11,8 @@ FROM python:3.14-slim-trixie
 RUN pip uninstall --yes --root-user-action=ignore pip
 COPY --from=build /app/.venv /app/.venv
 ENV PATH=/app/.venv/bin:$PATH PYTHONUNBUFFERED=1
+# Links the published image to this repository.
+LABEL org.opencontainers.image.source=https://github.com/Younes-Abbes/handcast
 USER 10001
 EXPOSE 8000 9000
 CMD ["uvicorn", "--factory", "handcast_api.app:create_app", "--host", "0.0.0.0", "--port", "8000", "--no-access-log"]

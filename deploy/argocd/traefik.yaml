@@ -1,0 +1,21 @@
+# Settings for the Traefik that comes with k3s: HTTPS everywhere, with Let's Encrypt certificates.
+apiVersion: helm.cattle.io/v1
+kind: HelmChartConfig
+metadata:
+  name: traefik
+  namespace: kube-system
+spec:
+  valuesContent: |
+    ports:
+      web:
+        http:
+          redirections:
+            entryPoint: { to: websecure, scheme: https, permanent: true }
+    # Keeps certificates across restarts. Asking for new ones each time would hit the rate limit.
+    persistence:
+      enabled: true
+    certificatesResolvers:
+      letsencrypt:
+        acme:
+          storage: /data/acme.json
+          tlsChallenge: true # an empty {} here would be dropped
