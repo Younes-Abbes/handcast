@@ -3,7 +3,7 @@ api:
   image:
     repository: ghcr.io/younes-abbes/handcast-api
     # Written by .github/workflows/api.yml after each merge. To roll back, revert that commit.
-    digest: ""
+    digest: sha256:f113bde64e28397009a8b1184279ad12ed64b3a477e90c08b4fecf9886bcf18f
 
 ingress:
   host: api.13-51-223-171.sslip.io
