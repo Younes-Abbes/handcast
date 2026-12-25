@@ -1,0 +1,45 @@
+[project]
+name = "handcast-ml"
+version = "0.1.0"
+description = "Trains, tests and exports the hand sign model"
+requires-python = ">=3.14"
+dependencies = [
+  "numpy>=2.5,<3",
+  "onnx>=1.24,<2",
+  "onnxruntime>=1.32,<2",
+  "onnxscript>=0.7,<0.8",
+  "torch>=2.16,<3",
+]
+
+[dependency-groups]
+dev = ["mypy>=2.5", "pytest>=9.2", "ruff>=0.17"]
+
+[build-system]
+requires = ["uv_build>=0.14,<0.15"]
+build-backend = "uv_build"
+
+# The model is tiny, so it trains on the processor and skips the much larger GPU download.
+[tool.uv.sources]
+torch = { index = "pytorch-cpu" }
+
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true
+
+[tool.ruff]
+line-length = 100
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "S", "RUF"]
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["S101"]
+
+[tool.mypy]
+strict = true
+packages = ["handcast_ml"]
+[[tool.mypy.overrides]]
+module = "onnxruntime.*"
+ignore_missing_imports = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

@@ -89,6 +89,10 @@ It costs about $0.11 an hour while running and about $6 a month while stopped (p
 
 The known weakness: one server is one point of failure. The site keeps working without it.
 
+## Train the model
+
+`ml/` trains the network that will replace the palm rule. Results and limits are in [ml/README.md](ml/README.md). The site does not use it yet.
+
 ## How a frame becomes fire
 
 1. `src/tracking` finds 21 points per hand with MediaPipe, in a web worker.
